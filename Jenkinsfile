@@ -46,16 +46,17 @@ pipeline {
                     string(credentialsId: 'sonar-host', variable: 'SONAR_HOST_URL'),
                     string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')
                 ]) {
-                    sh '''
-                        set +x
+                    dir('apps') {
+                        sh '''
+                            set +x
 
-                        cd apps \
-                        sonar-scanner \
-                          -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
-                          -Dsonar.sources=. \
-                          -Dsonar.host.url="$SONAR_HOST_URL" \
-                          -Dsonar.token="$SONAR_TOKEN"
-                    '''
+                            sonar-scanner \
+                              -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
+                              -Dsonar.sources=. \
+                              -Dsonar.host.url="$SONAR_HOST_URL" \
+                              -Dsonar.token="$SONAR_TOKEN"
+                        '''
+                    }
                 }
             }
         }
