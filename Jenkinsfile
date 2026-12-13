@@ -89,4 +89,12 @@ pipeline {
         }
         
     }
+
+    post {
+        always {
+            sh '''
+                rm -f apps/.env
+            '''
+        }
+    }
 }
