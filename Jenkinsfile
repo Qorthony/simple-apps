@@ -41,14 +41,22 @@ pipeline {
         
         stage('Code Review') {
             steps {
-                sh'''
-                cd apps
-                sonar-scanner \
-                    -Dsonar.projectKey=simple-apps \
-                    -Dsonar.sources=. \
-                    -Dsonar.host.url=http://172.23.1.55:9000 \
-                    -Dsonar.token=sqp_5975b6fa5cd1376b67dc777b584d37e6b61f7658
-                '''
+                withCredentials([
+                    string(credentialsId: 'sonar-key', variable: 'SONAR_PROJECT_KEY'),
+                    string(credentialsId: 'sonar-host', variable: 'SONAR_HOST_URL'),
+                    string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')
+                ]) {
+                    sh '''
+                        set +x
+
+                        cd apps \
+                        sonar-scanner \
+                          -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
+                          -Dsonar.sources=. \
+                          -Dsonar.host.url="$SONAR_HOST_URL" \
+                          -Dsonar.token="$SONAR_TOKEN"
+                    '''
+                }
             }
         }
 
@@ -57,15 +65,28 @@ pipeline {
                 input message: 'Yakin Deploy production? Cek dulu gan', ok:'Deploy bossku!'
             }
         }
-        
+
         stage('Deploy') {
             steps {
-                sh'''
-                docker compose up --build -d
-                '''
+                withCredentials([
+                    string(credentialsId: 'apps-db', variable: 'APPS_DB'),
+                    string(credentialsId: 'apps-db-host', variable: 'APPS_DB_HOST'),
+                    string(credentialsId: 'apps-db-user', variable: 'APPS_DB_USER'),
+                    string(credentialsId: 'apps-db-password', variable: 'APPS_DB_PASSWORD')
+                ]) {
+                    sh '''
+                        set +x
+
+                        export APPS_DB
+                        export APPS_DB_HOST
+                        export APPS_DB_USER
+                        export APPS_DB_PASSWORD
+                        
+                        docker compose up --build -d
+                    '''
+                }
             }
         }
-        
         
     }
 }
